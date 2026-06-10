@@ -293,7 +293,7 @@ import { ref, nextTick, onMounted, computed, watch } from 'vue';
 import InboxSidebar from '@/components/InboxSidebar.vue'
 import { useMessageStore } from '@/stores/messageStore'
 import { formatTime, groupMessagesByDate } from '@/ultis/extensions'
-import { statusMessage } from '@/ultis/constants';
+import { statusMessage, phoneProvider } from '@/ultis/constants';
 import TokenService from '@/services/token.service'
 import apiServices from '@/services/api.services'
 import { useToast } from "vue-toastification"
@@ -308,6 +308,8 @@ const conversation = computed(() => {
 const currentPhone = computed(() => {
     return TokenService.getCookieByKey('user_name') || 'User'
 })
+
+const isTextNow = computed(() => store.currentProvider === phoneProvider.textnow)
 
 const scrollContainer = ref(null)
 
@@ -507,7 +509,9 @@ const handleImageUpload = async (event) => {
     store.dataMessage.conversations[phone].push(tempMessage);
     await scrollToBottom()
     try {
-        const response = await apiServices.postSendMedia(currentPhone.value, phone, file)
+        const response = isTextNow.value
+            ? await apiServices.postSendTextNowMedia(currentPhone.value, phone, file)
+            : await apiServices.postSendMedia(currentPhone.value, phone, file)
         if (response.status === 'success') {
             URL.revokeObjectURL(tempMessage.image)
             tempMessage.image = response.uploaded_image_url
@@ -566,7 +570,9 @@ const handleImageUploadNewMessage = async (event) => {
     }
 
     try {
-        const response = await apiServices.postSendMedia(currentPhone.value, recipientNumber, file)
+        const response = isTextNow.value
+            ? await apiServices.postSendTextNowMedia(currentPhone.value, recipientNumber, file)
+            : await apiServices.postSendMedia(currentPhone.value, recipientNumber, file)
         const sent_to_name = response?.sent_to_name
         if (response.status === 'success') {
             toast.success(`Image sent to ${sent_to_name} successfully!`, {

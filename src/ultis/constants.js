@@ -12,10 +12,14 @@ export const roleUser = {
 
 export const providerMail = {
   dongvan: 'dongvan',
-  sellmmo: 'sellmmo',
   muaview: 'muaview',
   muaview_that: 'muaview_that',
   shopgmail: 'shopgmail',
+  tmail12: 'tmail12',
+}
+
+export const phoneProvider = {
+  textnow: 'textnow',
 }
 
 export const phoneStatusColor = {

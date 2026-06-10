@@ -53,7 +53,7 @@
 
                             <!-- Khi có dữ liệu -->
                             <option v-else v-for="type in mailTypes" :key="type.id" :value="type.id">
-                                {{ type.name }} - {{ type.price }}
+                                {{ type.name }} - {{ type.price }} | Còn: {{ type.amount ?? '?' }}
                             </option>
                         </select>
                     </div>
@@ -202,13 +202,15 @@
                     ✏️ Nhập Liệu SĐT & API
                 </h2>
 
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" v-model="isTextNow" class="w-5 h-5 rounded focus:ring-blue-300" />
-                    <span class="text-gray-700">Chuyển sang nhập tài khoản TextNow?</span>
-                </label>
+                <div>
+                    <label class="block font-medium mb-1 text-gray-700">Provider:</label>
+                    <select v-model="provider" class="w-full p-3 border border-gray-300 rounded-md focus:ring focus:ring-blue-400">
+                        <option value="textnow">Textnow</option>
+                    </select>
+                </div>
 
-                <!-- Form Pinger/Textfree -->
-                <form v-if="!isTextNow" @submit.prevent="savePhoneData" class="space-y-3">
+                <!-- Form Textnow -->
+                <form @submit.prevent="savePhoneData" class="space-y-3">
                     <div>
                         <label class="block font-medium mb-1 text-gray-700">Phone:</label>
                         <input v-model="phone" type="text" placeholder="(234) 123-4567" @focus="clearPhoneExist"
@@ -216,9 +218,7 @@
                                 'w-full p-3 border rounded-md outline-none focus:ring-2 focus:ring-blue-300',
                                 isPhoneExist ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-gray-300'
                             ]" />
-                        <p v-if="isPhoneExist" class="text-red-500 text-sm mt-1">
-                            {{ messagePhoneInput }}
-                        </p>
+                        <p v-if="isPhoneExist" class="text-red-500 text-sm mt-1">{{ messagePhoneInput }}</p>
                     </div>
 
                     <div>
@@ -229,12 +229,6 @@
                                 isMailExist ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-gray-300'
                             ]" />
                         <p v-if="isMailExist" class="text-red-500 text-sm mt-1">{{ messageMailInput }}</p>
-                    </div>
-
-                    <div>
-                        <label class="block font-medium mb-1 text-gray-700">Provider:</label>
-                        <input v-model="provider" type="text" placeholder="Pinger/Textfree" readonly
-                            class="w-full p-3 border bg-gray-100 border-gray-300 rounded-md outline-none" />
                     </div>
 
                     <div>
@@ -255,36 +249,29 @@
                         <p v-if="isMessageExist" class="text-red-500 text-sm mt-1">{{ messageMessageInput }}</p>
                     </div>
 
-                    <div>
-                        <label class="block font-medium mb-1 text-gray-700">Media:</label>
-                        <textarea v-model="media" rows="4" placeholder="Dán lệnh media" required :class="[
-                            'w-full p-3 border rounded-md outline-none focus:ring-2 focus:ring-blue-300',
-                            isMediaExist ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-gray-300'
-                        ]"></textarea>
-                        <p v-if="isMediaExist" class="text-red-500 text-sm mt-1">{{ messageMediaInput }}</p>
-                    </div>
-
                     <ButtonProcess title="Lưu Dữ Liệu" :isLoading="isLoadingBtnAddPhone" type="submit" />
                 </form>
-
-
-                <!-- Form TextNow -->
-                <form v-else @submit.prevent="saveTextNow" class="space-y-3">
+            </div>
+            <!-- Nhập Tài Khoản TextNow -->
+            <div class="bg-white w-full max-w-5xl rounded-lg shadow-xl p-8 space-y-4">
+                <h2 class="text-2xl font-bold flex justify-center items-center gap-2 text-gray-800">
+                    📱 Nhập Tài Khoản TextNow
+                </h2>
+                <form @submit.prevent="saveTextNow" class="space-y-3">
                     <div>
                         <label class="block font-medium mb-1 text-gray-700">Email:</label>
                         <input v-model="textNowEmail" type="text" placeholder="Dán email TextNow" required
                             class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 outline-none" />
                     </div>
-
                     <div>
                         <label class="block font-medium mb-1 text-gray-700">Password:</label>
                         <input v-model="textNowPassword" type="text" placeholder="Dán mật khẩu TextNow" required
                             class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 outline-none" />
                     </div>
-
                     <ButtonProcess title="Lưu Tài Khoản TextNow" :isLoading="isLoadingBtnTextNow" type="submit" />
                 </form>
             </div>
+
             <!-- Thống kê SĐT Hôm Nay -->
             <div class="bg-white w-full max-w-5xl rounded-lg shadow-xl p-6 space-y-4 text-left mb-6">
                 <!-- Tiêu đề -->
@@ -330,7 +317,7 @@ import { providerMail } from "@/ultis/constants"
 const toast = useToast()
 const loadingStore = useLoadingStore()
 
-const isTextNow = ref(false)
+
 
 const username = ref("")
 
@@ -352,7 +339,7 @@ async function copyText(text) {
 
 //////////////// Quản lý Mail
 const dongvanMail = ref([]) // [ {"id": 5, "name": "Hotmail TRUSTED [IMAP/POP3] (650)", "price": 650}]
-const sellmmoMail = ref([])
+const tmail12Mail = ref([])
 const muaviewMail = ref([])
 const muaviewMailThat = ref([])
 const shopGmail = ref([])
@@ -365,7 +352,7 @@ const btnBuyMailLoading = ref(false)
 const btnDeleteMailLoading = ref(false)
 const sources = [
     { label: 'Mua từ DongVan', value: 'dongvan' },
-    { label: 'Mua từ SellMMO', value: 'sellmmo' },
+    { label: 'Mua từ Tmail12', value: 'tmail12' },
     { label: 'Mua từ ShopGmail', value: 'shopgmail' },
     { label: 'Gmail Ảo (MuaView)', value: 'muaview' },
     { label: 'Gmail Thật (MuaView)', value: 'muaview_that' },
@@ -409,14 +396,20 @@ const buyMail = async () => {
             });
             return;
         }
+        if (mail.amount !== null && mail.amount !== undefined && mail.amount === 0) {
+            toast.error(`Không thể mua "${mail.name}" vì hiện không còn mail trong kho!`, {
+                timeout: 4000,
+                position: "top-center",
+            });
+            return;
+        }
         // xác định provider theo source
         const providerMap = {
             dongvan: 'dongvan',
-            sellmmo: 'sellmmo',
+            tmail12: 'tmail12',
             muaview: 'muaview',
             muaview_that: 'muaview_that',
             shopgmail: 'shopgmail',
-
         };
         const provider = providerMap[selectedSource.value];
 
@@ -469,8 +462,8 @@ const deleteAllMail = async () => {
 const mailTypes = computed(() => {
     if (selectedSource.value === 'dongvan') {
         return dongvanMail.value
-    } else if (selectedSource.value === 'sellmmo') {
-        return sellmmoMail.value
+    } else if (selectedSource.value === 'tmail12') {
+        return tmail12Mail.value
     } else if (selectedSource.value === 'muaview') {
         return muaviewMail.value
     } else if (selectedSource.value === 'muaview_that') {
@@ -646,7 +639,7 @@ const copyAppleProxy = async (text) => {
 /////////////////// Nhập Liệu SĐT & API
 const phone = ref('')
 const mail = ref('')
-const provider = ref('Pinger/Textfree')
+const provider = ref('textnow')
 const batch = ref('')
 const message = ref('')
 const media = ref('')
@@ -872,12 +865,12 @@ onMounted(async () => {
     username.value = TokenService.getCookieByKey("user_name") || "Unknown"
 
     try {
-        const [listMail, summary, appleMailRes, dongvanRes, sellmmoRes, muaviewRes, muaviewthatRes, shopgmailRes] = await Promise.all([
+        const [listMail, summary, appleMailRes, dongvanRes, tmail12Res, muaviewRes, muaviewthatRes, shopgmailRes] = await Promise.all([
             showListMail(),
             fetchSummary(),
             apiServices.getAppleMail(),
             apiServices.getMailCatagories(providerMail.dongvan),
-            apiServices.getMailCatagories(providerMail.sellmmo),
+            apiServices.getMailCatagories(providerMail.tmail12),
             apiServices.getMailCatagories(providerMail.muaview),
             apiServices.getMailCatagories(providerMail.muaview_that),
             apiServices.getMailCatagories(providerMail.shopgmail)
@@ -896,10 +889,10 @@ onMounted(async () => {
             toast.warning("Không có dữ liệu từ Dongvan!", { timeout: 3000, position: "top-center" })
         }
 
-        if (sellmmoRes?.status === 'success') {
-            sellmmoMail.value = parseCategories(sellmmoRes)
+        if (tmail12Res?.status === 'success') {
+            tmail12Mail.value = parseCategories(tmail12Res)
         } else {
-            toast.warning("Không có dữ liệu từ SellMMO!", { timeout: 3000, position: "top-center" })
+            toast.warning("Không có dữ liệu từ Tmail12!", { timeout: 3000, position: "top-center" })
         }
 
         if (muaviewRes?.status === 'success') {

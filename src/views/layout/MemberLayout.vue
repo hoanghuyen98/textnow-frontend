@@ -121,11 +121,12 @@ const fetchUserInfo = async () => {
         loadingStore.show()
         const res = await apiServices.getUserInfo()
         if (res?.customer) {
-            const phone = res.customer?.phones[0].phone
-            if (res.customer?.phones[0].status !== "live") {
+            const phoneObj = res.customer?.phones[0]
+            if (phoneObj?.status !== "live") {
                 accountDisabled.value = true
                 disabledMessage.value = "Your account has been disabled. Please contact support."
             }
+            store.currentProvider = phoneObj?.provider || null
             await store.fetchInboxHistory(currentPhone.value)
         }
     } catch (err) {

@@ -27,8 +27,14 @@ class ApiService extends ApiBaseService {
     return this.postRequest('/send_message/', payload)
   }
 
+  // Pinger/Textfree: gửi ảnh qua endpoint riêng
   postSendMedia = (from_number, to_number, imageFile) => {
     return this.postImageFormRequest('/send_media/', imageFile, from_number, to_number)
+  }
+
+  // TextNow: gửi ảnh (và text tuỳ chọn) qua cùng endpoint /send_message/
+  postSendTextNowMedia = (from_number, to_number, imageFile, text = null) => {
+    return this.postImageFormRequest('/send_message/', imageFile, from_number, to_number, text)
   }
 
   postAddPhone = (phone, mail, provider, batch, message, media) => {

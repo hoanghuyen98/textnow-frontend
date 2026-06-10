@@ -92,6 +92,7 @@ class ApiBaseService {
     imagefile,
     from_number,
     to_number,
+    text = null,
     headers = { 'Content-Type': 'multipart/form-data' },
   ) => {
     let api_url = `${this.base_api_path}${url}`
@@ -99,6 +100,7 @@ class ApiBaseService {
     formData.append('file', imagefile)
     formData.append('phone', from_number)
     formData.append('to', to_number)
+    if (text !== null) formData.append('text', text)
 
     return await http
       .post(api_url, formData, { headers: headers })

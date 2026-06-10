@@ -8,6 +8,7 @@ const CACHE_TTL = 0.5 * 60 * 1000 // (ms)
 
 export const useMessageStore = defineStore('messageStore', () => {
   const selectedPhoneNumber = ref(null)
+  const currentProvider = ref(null)
   const dataMessage = reactive({
     contacts: [],
     conversations: {},
@@ -65,6 +66,7 @@ export const useMessageStore = defineStore('messageStore', () => {
 
   return {
     selectedPhoneNumber,
+    currentProvider,
     dataMessage,
     fetchInboxHistory,
     clearCache,

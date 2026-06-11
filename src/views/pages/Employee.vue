@@ -113,6 +113,25 @@
                                     Get Auth Code
                                 </template>
                             </button>
+
+                            <!-- Get Verify Link -->
+                            <button @click="getVerifyLink(mail)"
+                                class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded cursor-pointer w-full md:w-auto flex items-center justify-center gap-2"
+                                :disabled="mail.isUsed || mail.isVerifyLinkLoading">
+                                <template v-if="mail.isVerifyLinkLoading">
+                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24"
+                                        xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                                        <path
+                                            d="M12,4a8,8,0,0,1,7.89,6.7A1.53,1.53,0,0,0,21.38,12h0a1.5,1.5,0,0,0,1.48-1.75,11,11,0,0,0-21.72,0A1.5,1.5,0,0,0,2.62,12h0a1.53,1.53,0,0,0,1.49-1.3A8,8,0,0,1,12,4Z">
+                                            <animateTransform attributeName="transform" type="rotate" dur="0.75s"
+                                                values="0 12 12;360 12 12" repeatCount="indefinite" />
+                                        </path>
+                                    </svg>
+                                </template>
+                                <template v-else>
+                                    Lấy Link Verify
+                                </template>
+                            </button>
                         </div>
                         <!-- ✅ Code hiển thị -->
                         <div v-if="mail.code === ''">
@@ -125,6 +144,24 @@
                                 <button @click="copyCodeAuth(mail)"
                                     class="bg-blue-500 hover:bg-blue-600 text-white text-xs px-2 py-0.5 rounded">
                                     {{ copiedCodes[mail.email] ? 'Đã copy!' : 'Copy' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ✅ Verify Link hiển thị -->
+                        <div v-if="mail.verifyLink === ''">
+                            <span class="text-red-500 text-sm">Không tìm thấy link verify.</span>
+                        </div>
+                        <div v-else-if="mail.verifyLink">
+                            <div class="flex items-center gap-2 flex-wrap text-sm">
+                                <a :href="mail.verifyLink" target="_blank" rel="noopener noreferrer"
+                                    class="text-indigo-700 font-medium underline break-all max-w-xs truncate"
+                                    :title="mail.verifyLink">
+                                    {{ mail.verifyLink.length > 50 ? mail.verifyLink.slice(0, 50) + '...' : mail.verifyLink }}
+                                </a>
+                                <button @click="copyVerifyLink(mail)"
+                                    class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs px-2 py-0.5 rounded shrink-0">
+                                    {{ mail.copiedVerifyLink ? 'Đã copy!' : 'Copy Link' }}
                                 </button>
                             </div>
                         </div>
@@ -282,23 +319,18 @@
                 <!-- Dữ liệu -->
                 <div class="space-y-2">
                     <p class="font-semibold">
-                        SĐT Pinger (Hôm nay):
+                        SĐT TextNow (Hôm nay):
                         <span class="font-normal text-gray-700">{{ pinger_today }}</span>
                         <span class="text-sm text-gray-500">(H:{{ pinger_today_live }} / D:{{ pinger_today_die
                         }})</span>
                     </p>
 
                     <p class="font-semibold">
-                        SĐT Pinger (Tháng):
+                        SĐT TextNow (Tháng):
                         <span class="font-normal text-gray-700">{{ pinger_month }}</span>
                     </p>
 
-                    <hr class="border-gray-300">
 
-                    <p class="font-semibold">
-                        Tổng TK TextNow:
-                        <span class="font-normal text-gray-700">{{ textnow_total }}</span>
-                    </p>
                 </div>
             </div>
         </div>
@@ -372,6 +404,9 @@ const showListMail = async () => {
                 isUsed: mail.is_used || false,
                 copiedMail: false,
                 isLoading: false,
+                verifyLink: null,
+                isVerifyLinkLoading: false,
+                copiedVerifyLink: false,
             }))
         }
     } catch (err) { }
@@ -511,6 +546,37 @@ const copyCodeAuth = async (mail) => {
     setTimeout(() => {
         copiedCodes.value[mail.email] = false
     }, 2000)
+}
+
+const getVerifyLink = async (mail) => {
+    mail.isVerifyLinkLoading = true
+    try {
+        const response = await apiServices.postGetVerifyLink(mail.email)
+        if (response?.status === 'success') {
+            mail.verifyLink = response.verify_link
+        } else {
+            mail.verifyLink = ''
+            toast.error(response?.message || 'Không tìm thấy link verify', {
+                timeout: 3000,
+                position: "top-center",
+            })
+        }
+    } catch (err) {
+        toast.error("Lỗi lấy link verify", {
+            timeout: 3000,
+            position: "top-center",
+        })
+        mail.verifyLink = ''
+    } finally {
+        mail.isVerifyLinkLoading = false
+    }
+}
+
+const copyVerifyLink = async (mail) => {
+    if (!mail?.verifyLink) return
+    await copyText(mail.verifyLink)
+    mail.copiedVerifyLink = true
+    setTimeout(() => (mail.copiedVerifyLink = false), 2000)
 }
 ////////////////////////////////////
 

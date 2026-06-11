@@ -88,6 +88,10 @@ class ApiService extends ApiBaseService {
     return this.postRequest('/get_auth_code/', payload)
   }
 
+  postGetVerifyLink = (email) => {
+    return this.postRequest('/get_verify_link/', { email })
+  }
+
   deleteAllMails = () => {
     return this.deleteRequest('/delete_all_mails/')
   }
